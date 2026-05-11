@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KDM Deck Box Calculator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-deep: #0a0a0c;
+      --bg-card: #141418;
+      --bg-input: #1c1c22;
+      --border: #2a2a35;
+      --border-focus: #c9a84c;
+      --gold: #c9a84c;
+      --gold-dim: #8a6d2b;
+      --gold-glow: rgba(201, 168, 76, 0.15);
+      --gold-glow-strong: rgba(201, 168, 76, 0.3);
+      --text: #e8e4dc;
+      --text-dim: #8a8780;
+      --text-label: #b0ab9f;
+      --danger: #a63d3d;
+      --success: #4a8c5c;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(201, 168, 76, 0.03) 0%, transparent 60%),
+        radial-gradient(ellipse at 50% 100%, rgba(10, 10, 12, 1) 0%, transparent 50%);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 40px rgba(201, 168, 76, 0.2);
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      font-weight: 300;
+      max-width: 480px;
+      line-height: 1.5;
+    }
+
+    .lantern-divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.2rem 0;
+      justify-content: center;
+    }
+
+    .lantern-divider .line {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    }
+
+    .lantern-divider .icon {
+      color: var(--gold);
+      font-size: 1.1rem;
+      opacity: 0.7;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 480px;
+      box-shadow:
+        0 4px 24px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .card + .card {
+      margin-top: 1.5rem;
+    }
+
+    .card-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .field {
+      margin-bottom: 1.5rem;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-label);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.02em;
+    }
+
+    label .hint {
+      font-weight: 300;
+      color: var(--text-dim);
+      font-size: 0.75rem;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%238a8780' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      padding-right: 2.5rem;
+      cursor: pointer;
+    }
+
+    select:focus, input[type="number"]:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--gold-glow);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+
+    .result-card {
+      text-align: center;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .result-card.hidden {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+
+    .result-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .result-value {
+      font-family: 'Cinzel', serif;
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 0.3rem;
+      text-shadow: 0 0 30px rgba(201, 168, 76, 0.3);
+    }
+
+    .result-unit {
+      font-size: 1.5rem;
+      color: var(--gold-dim);
+      font-weight: 400;
+    }
+
+    .result-label {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-bottom: 1.25rem;
+    }
+
+    .result-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .breakdown-row .bl {
+      color: var(--text-dim);
+    }
+
+    .breakdown-row .bv {
+      color: var(--text-label);
+      font-weight: 500;
+    }
+
+    .warning {
+      margin-top: 1rem;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .warning.over-range {
+      background: rgba(166, 61, 61, 0.1);
+      border: 1px solid rgba(166, 61, 61, 0.3);
+      color: #d4746a;
+    }
+
+    .warning.exact-fit {
+      background: rgba(74, 140, 92, 0.1);
+      border: 1px solid rgba(74, 140, 92, 0.3);
+      color: #7dbb8e;
+    }
+
+    .warning.visible {
+      display: block;
+    }
+
+    .instructions-card {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      line-height: 1.7;
+    }
+
+    .instructions-card ol {
+      padding-left: 1.2rem;
+    }
+
+    .instructions-card li {
+      margin-bottom: 0.4rem;
+    }
+
+    .instructions-card strong {
+      color: var(--text-label);
+      font-weight: 500;
+    }
+
+    footer {
+      margin-top: 3rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      opacity: 0.5;
+    }
+
+    @media (max-width: 500px) {
+      .card {
+        padding: 1.5rem;
+      }
+
+      .result-value {
+        font-size: 2.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Deck Box Calculator</h1>
+    <div class="lantern-divider">
+      <span class="line"></span>
+      <span class="icon">&#9670;</span>
+      <span class="line"></span>
+    </div>
+    <p class="subtitle">Calculate the right 3D-printed box size for your Kingdom Death: Monster card decks.</p>
+  </header>
+
+  <div class="card instructions-card">
+    <div class="card-title">How it works</div>
+    <ol>
+      <li><strong>Print the smallest box</strong> for the deck type you want (e.g. 20 mm).</li>
+      <li><strong>Insert cards</strong> until they fit snugly, and count how many went in.</li>
+      <li><strong>Enter your target card count</strong> below &mdash; the calculator tells you which box size to print.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Your measurements</div>
+
+    <div class="field">
+      <label for="testSize">Test box size <span class="hint">(the one you printed)</span></label>
+      <select id="testSize"></select>
+    </div>
+
+    <div class="field">
+      <label for="cardsFitted">Cards fitted in test box</label>
+      <input type="number" id="cardsFitted" min="1" max="9999" placeholder="e.g. 40">
+    </div>
+
+    <div class="field">
+      <label for="cardsNeeded">Cards you need to fit</label>
+      <input type="number" id="cardsNeeded" min="1" max="9999" placeholder="e.g. 120">
+    </div>
+  </div>
+
+  <div class="card result-card hidden" id="resultCard">
+    <div class="card-title">Recommended box size</div>
+    <div class="result-value"><span id="resultSize">--</span><span class="result-unit"> mm</span></div>
+    <div class="result-label">Print this size for your deck</div>
+
+    <div class="result-breakdown">
+      <div class="breakdown-row">
+        <span class="bl">Cards per mm</span>
+        <span class="bv" id="cardsPerMm">--</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="bl">Exact size needed</span>
+        <span class="bv" id="exactSize">--</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="bl">Rounded up to nearest 5 mm</span>
+        <span class="bv" id="roundedSize">--</span>
+      </div>
+    </div>
+
+    <div class="warning exact-fit" id="exactFitMsg">
+      Your cards fit exactly &mdash; no rounding needed.
+    </div>
+    <div class="warning over-range" id="overRangeMsg">
+      This exceeds 150 mm. You may need to split the deck across multiple boxes.
+    </div>
+  </div>
+
+  <footer>KDM Deck Box Calculator</footer>
+
+  <script>
+    const testSizeSelect = document.getElementById('testSize');
+    const cardsFittedInput = document.getElementById('cardsFitted');
+    const cardsNeededInput = document.getElementById('cardsNeeded');
+    const resultCard = document.getElementById('resultCard');
+    const resultSize = document.getElementById('resultSize');
+    const cardsPerMmEl = document.getElementById('cardsPerMm');
+    const exactSizeEl = document.getElementById('exactSize');
+    const roundedSizeEl = document.getElementById('roundedSize');
+    const exactFitMsg = document.getElementById('exactFitMsg');
+    const overRangeMsg = document.getElementById('overRangeMsg');
+
+    for (let size = 10; size <= 150; size += 5) {
+      const option = document.createElement('option');
+      option.value = size;
+      option.textContent = size + ' mm';
+      if (size === 20) option.selected = true;
+      testSizeSelect.appendChild(option);
+    }
+
+    function calculate() {
+      const testSize = parseInt(testSizeSelect.value);
+      const cardsFitted = parseInt(cardsFittedInput.value);
+      const cardsNeeded = parseInt(cardsNeededInput.value);
+
+      if (!cardsFitted || !cardsNeeded || cardsFitted <= 0 || cardsNeeded <= 0) {
+        resultCard.classList.remove('visible');
+        resultCard.classList.add('hidden');
+        return;
+      }
+
+      const cardsPerMm = cardsFitted / testSize;
+      const exact = cardsNeeded / cardsPerMm;
+      const rounded = Math.ceil(exact / 5) * 5;
+
+      resultSize.textContent = rounded;
+      cardsPerMmEl.textContent = cardsPerMm.toFixed(2);
+      exactSizeEl.textContent = exact.toFixed(1) + ' mm';
+      roundedSizeEl.textContent = rounded + ' mm';
+
+      const isExact = exact === rounded;
+      exactFitMsg.classList.toggle('visible', isExact);
+
+      const isOver = rounded > 150;
+      overRangeMsg.classList.toggle('visible', isOver);
+
+      resultCard.classList.remove('hidden');
+      resultCard.classList.add('visible');
+    }
+
+    testSizeSelect.addEventListener('change', calculate);
+    cardsFittedInput.addEventListener('input', calculate);
+    cardsNeededInput.addEventListener('input', calculate);
+  </script>
+</body>
+</html>
